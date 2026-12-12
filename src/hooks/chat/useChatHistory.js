@@ -8,13 +8,18 @@ export default function useChatHistory(settings = null, sessionId = null) {
   // The embed widget's contract is "each launch is a fresh conversation":
   // the server keeps history per sessionId, and the sessionId persists in
   // localStorage across page loads, so reopening the widget replays the old
-  // transcript. Wipe it here, before any render of the window — fire-and-
-  // forget DELETE, then start with an empty list regardless of outcome.
+  // transcript. Wipe it here, before any render of the window.
+  //
+  // IMPORTANT: the DELETE must COMPLETE before the history GET fires, or the
+  // two requests race (Safari on LAN showed the old transcript because the
+  // GET could land before the DELETE did). Chain them: await the reset, then
+  // fetch — the fetch effect below keys off `resetDone`.
+  const [resetDone, setResetDone] = useState(false);
   useEffect(() => {
     if (!sessionId || !settings?.embedId) return;
     let cancelled = false;
     ChatService.resetEmbedChatSession(settings, sessionId).finally(() => {
-      if (!cancelled) setMessages([]);
+      if (!cancelled) setResetDone(true);
     });
     return () => {
       cancelled = true;
@@ -23,7 +28,7 @@ export default function useChatHistory(settings = null, sessionId = null) {
 
   useEffect(() => {
     async function fetchChatHistory() {
-      if (!sessionId || !settings) return;
+      if (!sessionId || !settings || !resetDone) return;
       try {
         const formattedMessages = await ChatService.embedSessionHistory(
           settings,
@@ -37,7 +42,7 @@ export default function useChatHistory(settings = null, sessionId = null) {
       }
     }
     fetchChatHistory();
-  }, [sessionId, settings]);
+  }, [sessionId, settings, resetDone]);
 
   return { chatHistory: messages, setChatHistory: setMessages, loading };
 }
