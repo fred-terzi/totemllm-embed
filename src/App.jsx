@@ -1,4 +1,5 @@
 import useGetScriptAttributes from "@/hooks/useScriptAttributes";
+import useMediaQuery from "@/hooks/useMediaQuery";
 import useSessionId from "@/hooks/useSessionId";
 import useOpenChat from "@/hooks/useOpen";
 import Head from "@/components/Head";
@@ -12,6 +13,14 @@ export default function App() {
   const { isChatOpen, toggleOpenChat } = useOpenChat();
   const embedSettings = useGetScriptAttributes();
   const sessionId = useSessionId();
+
+  // On mobile viewports (below Tailwind's 768px md breakpoint) the window
+  // would otherwise stretch edge-to-edge; clamp it to 80% of the viewport
+  // instead. Inline styles beat stylesheets, so a media query alone cannot
+  // win -- drive the clamp from a matchMedia hook instead.
+  // NOTE: this hook MUST be called unconditionally, before any early return,
+  // or React throws "Rendered more hooks than during the previous render".
+  const isMobileViewport = useMediaQuery("(max-width: 767px)");
 
   useEffect(() => {
     if (embedSettings.openOnLoad === "on") {
@@ -29,8 +38,11 @@ export default function App() {
   };
 
   const position = embedSettings.position || "bottom-right";
-  const windowWidth = embedSettings.windowWidth ?? "400px";
+  const windowWidth = embedSettings.windowWidth ?? "380px";
   const windowHeight = embedSettings.windowHeight ?? "700px";
+
+  const effectiveWidth = isMobileViewport ? "80vw" : windowWidth;
+  const effectiveHeight = isMobileViewport ? "80vh" : windowHeight;
 
   return (
     <I18nextProvider i18n={i18next}>
@@ -41,11 +53,11 @@ export default function App() {
       >
         <div
           style={{
-            maxWidth: windowWidth,
-            maxHeight: windowHeight,
+            maxWidth: effectiveWidth,
+            maxHeight: effectiveHeight,
             height: "100%",
           }}
-          className={`allm-h-full allm-w-full allm-bg-white allm-fixed allm-bottom-0 allm-right-0 allm-mb-4 allm-md:mr-4 allm-rounded-2xl allm-border allm-border-gray-300 allm-shadow-[0_4px_14px_rgba(0,0,0,0.25)] allm-flex allm-flex-col ${positionClasses[position]}`}
+          className={`allm-h-full allm-w-full allm-bg-white allm-fixed allm-bottom-0 allm-right-0 allm-mb-4 allm-md:mr-4 allm-rounded-2xl allm-border allm-border-gray-300 allm-shadow-[0_4px_14px_rgba(0,0,0,0.25)] allm-flex allm-flex-col allm-max-md:allm-inset-0 allm-max-md:allm-m-0 allm-max-md:allm-rounded-none ${positionClasses[position]}`}
           id="anything-llm-chat"
         >
           {isChatOpen && (
@@ -60,7 +72,7 @@ export default function App() {
       {!isChatOpen && (
         <div
           id="anything-llm-embed-chat-button-container"
-          className={`allm-fixed allm-bottom-0 ${positionClasses[position]} allm-mb-4 allm-z-50`}
+          className={`allm-fixed allm-bottom-0 ${positionClasses[position]} allm-mb-4 allm-z-50 allm-max-md:allm-bottom-0 allm-max-md:allm-right-4 allm-max-md:allm-left-auto`}
         >
           <OpenButton
             settings={embedSettings}

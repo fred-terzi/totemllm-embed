@@ -11,6 +11,14 @@ export default defineConfig({
     // In dev, we need to disable this, but in prod, we need to enable it
     "process.env.NODE_ENV": JSON.stringify("production")
   },
+  // Force esbuild to emit production T.jsx() calls, NOT T.jsxDEV().
+  // Vite sets esbuild jsxDev:!isProduction, but this build runs with
+  // isProduction=false (see below), so jsxDEV would be emitted while
+  // react/jsx-dev-runtime resolves to its production stub (jsxDEV=void 0),
+  // crashing the widget with "T.jsxDEV is not a function" and rendering nothing.
+  esbuild: {
+    jsxDev: false
+  },
   css: {
     postcss
   },
