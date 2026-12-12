@@ -21,6 +21,20 @@ The AnythingLLM Embedded chat widget allows you to expose a workspace and its em
 
 _by using the AnythingLLM embedded chat widget you are responsible for securing and configuration of the embed as to not allow excessive chat model abuse of your instance_
 
+### Session behavior (Totem fork)
+
+The Totem fork diverges from upstream in one deliberate way: **each launch of the
+widget starts a fresh conversation.** The session ID still persists in
+localStorage (`allm_{embedId}_session_id`), but `useChatHistory` fires the same
+`DELETE /api/embed/:embedId/:sessionId` the manual "Reset Chat" button uses on
+every mount of the chat window — and the history `GET` is chained behind it
+(`resetDone` flag) so the two requests can never race. Reopening the widget
+therefore never replays a previous transcript, on any browser (this was a real
+bug on Safari over LAN when the two requests ran in parallel).
+
+If you ever want upstream's resume-session behavior back, delete the reset
+effect in `src/hooks/chat/useChatHistory.js` — nothing else depends on it.
+
 ### Developer Setup
 
 - `cd embed` from the root of the repo
@@ -30,6 +44,8 @@ _by using the AnythingLLM embedded chat widget you are responsible for securing 
 While in development mode (`yarn dev`) the script will rebuild on any changes to files in the `src` directory. Ensure that the required keys for the development embed are accurate and set.
 
 `yarn build` will compile and minify your build of the script. You can then host and link your built script wherever you like.
+
+**After every `yarn build`:** copy `dist/anythingllm-chat-widget.min.{js,css}` to every place that serves it — `totem-llm/frontend/public/embed/`, `totem-llm/frontend/dist/embed/`, and the WP theme's `totemai-media/wp-content/themes/totemai/assets/js/` — and **bump `TOTEM_WIDGET_VERSION` in `totemai-media/wp-content/themes/totemai/functions.php`** (format `<build-date>.<n>`). The theme enqueues the widget with that constant as the `ver` query arg; without the bump, browsers (Safari especially) keep serving the stale cached bundle and your change appears not to take effect.
 
 ## Integrations & Embed Types
 
@@ -91,11 +107,11 @@ REQUIRED data attributes:
 
 - `data-assistant-name` - Set the chat assistant name that appears above each chat message. Default `AnythingLLM Chat Assistant`
 
-- `data-assistant-icon` - Set the icon of the chat assistant.
+- `data-assistant-icon` - Set the icon of the chat assistant. **Totem fork:** when unset, assistant message rows fall back to `data-brand-image-url` (see `src/utils/assistantIcon.js`), so a brand image alone is enough to rebrand the avatar.
 
 - `data-window-height` - Set the chat window height. **must include CSS suffix:** `px`,`%`,`rem`
 
-- `data-window-width` - Set the chat window width. **must include CSS suffix:** `px`,`%`,`rem`
+- `data-window-width` - Set the chat window width. **must include CSS suffix:** `px`,`%`,`rem`. **Totem fork:** on viewports below 768px the window is clamped to 80% of the viewport in both dimensions (`80vw` × `80vh`) regardless of these attributes — see `src/App.jsx` + `src/hooks/useMediaQuery.js`.
 
 - `data-text-size` - Set the text size of the chats in pixels.
 
