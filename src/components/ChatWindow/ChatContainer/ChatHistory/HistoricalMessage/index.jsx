@@ -4,7 +4,7 @@ import renderMarkdown from "@/utils/chat/markdown";
 import DOMPurify from "@/utils/chat/purify";
 import { embedderSettings } from "@/main";
 import { v4 } from "uuid";
-import AnythingLLMIcon from "@/assets/anything-llm-icon.svg";
+import { getAssistantIconSrc, getAssistantIconAlt } from "@/utils/assistantIcon";
 import { formatDate } from "@/utils/date";
 
 const ThoughtBubble = ({ thought }) => {
@@ -81,8 +81,8 @@ const HistoricalMessage = forwardRef(
         >
           {role === "assistant" && (
             <img
-              src={embedderSettings.settings.assistantIcon || AnythingLLMIcon}
-              alt="Anything LLM Icon"
+              src={getAssistantIconSrc()}
+              alt={getAssistantIconAlt()}
               className="allm-w-9 allm-h-9 allm-flex-shrink-0 allm-ml-2"
               id="anything-llm-icon"
             />

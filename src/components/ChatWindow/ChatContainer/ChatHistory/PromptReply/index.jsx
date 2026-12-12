@@ -2,7 +2,7 @@ import { forwardRef, memo, useState } from "react";
 import { Warning, CircleNotch, CaretDown } from "@phosphor-icons/react";
 import renderMarkdown from "@/utils/chat/markdown";
 import { embedderSettings } from "@/main";
-import AnythingLLMIcon from "@/assets/anything-llm-icon.svg";
+import { getAssistantIconSrc, getAssistantIconAlt } from "@/utils/assistantIcon";
 import { formatDate } from "@/utils/date";
 
 const ThinkingIndicator = ({ hasThought }) => {
@@ -89,8 +89,8 @@ const PromptReply = forwardRef(
           </div>
           <div className="allm-flex allm-items-start allm-w-full allm-h-fit allm-justify-start">
             <img
-              src={embedderSettings.settings.assistantIcon || AnythingLLMIcon}
-              alt="Anything LLM Icon"
+              src={getAssistantIconSrc()}
+              alt={getAssistantIconAlt()}
               className="allm-w-9 allm-h-9 allm-flex-shrink-0 allm-ml-2"
             />
             <div
@@ -119,8 +119,8 @@ const PromptReply = forwardRef(
           </div>
           <div className="allm-flex allm-items-start allm-w-full allm-h-fit allm-justify-start">
             <img
-              src={embedderSettings.settings.assistantIcon || AnythingLLMIcon}
-              alt="Anything LLM Icon"
+              src={getAssistantIconSrc()}
+              alt={ASSISTANT_ICON_ALT}
               className="allm-w-9 allm-h-9 allm-flex-shrink-0 allm-ml-2"
             />
             <div className="allm-py-[11px] allm-px-4 allm-rounded-lg allm-flex allm-flex-col allm-bg-red-200 allm-shadow-[0_4px_14px_rgba(0,0,0,0.25)] allm-mr-[37px] allm-ml-[9px]">
@@ -149,8 +149,8 @@ const PromptReply = forwardRef(
           className="allm-flex allm-items-start allm-w-full allm-h-fit allm-justify-start"
         >
           <img
-            src={embedderSettings.settings.assistantIcon || AnythingLLMIcon}
-            alt="Anything LLM Icon"
+            src={getAssistantIconSrc()}
+            alt={getAssistantIconAlt()}
             className="allm-w-9 allm-h-9 allm-flex-shrink-0 allm-ml-2"
           />
           <div
